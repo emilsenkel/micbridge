@@ -1,0 +1,8 @@
+build/
+*.caf
+*.raw
+*.wav
+*.log
+*.out
+*.err
+.DS_Store

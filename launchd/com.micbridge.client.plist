@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Replace __HOME__ and __MIC_HOST__ before loading. -->
+<dict>
+  <key>Label</key>
+  <string>com.micbridge.client</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>__HOME__/micbridge/scripts/start-client.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>MIC_HOST</key>
+    <string>__MIC_HOST__</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+</dict>
+</plist>
