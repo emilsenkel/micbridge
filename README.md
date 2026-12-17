@@ -79,7 +79,7 @@ oldest audio for clients that fall behind, so latency stays bounded.
 
     capture/miccap.swift    default input -> PCM on stdout
     capture/micserver.py    runs miccap, fans chunks out to TCP clients
-    player/micplay.swift    PCM on stdin -> named output device
+    player/micplay.swift    PCM on stdin -> named output device (AUHAL, bounded ring buffer)
     tools/miccheck.swift    records N seconds from a named device, prints peak
     scripts/                start helpers
     launchd/                LaunchAgent templates
@@ -91,6 +91,20 @@ oldest audio for clients that fall behind, so latency stays bounded.
 - The capture is resampled to 48 kHz mono, which is what every conferencing
   app wants anyway.
 - One-way only. Two-way would need a second stream in the other direction.
+
+## Player design
+
+`micplay` talks to the output device through AUHAL directly and moves audio
+through a fixed-size planar ring buffer (one second, `channels * sampleRate`
+floats) shared between the stdin thread and the realtime render callback.
+Memory is a few MB and stays flat for as long as the stream runs; the ring
+drops the oldest audio when the writer outruns the device, and logs a line
+every 30 s with buffered frames, drops and underruns.
+
+The earlier AVAudioEngine + AVAudioPlayerNode version allocated two new
+`AVAudioPCMBuffer`s per 20 ms chunk and kept every scheduled buffer alive,
+so a long-running bridge grew past 5 GB of RAM. Do not go back to
+AVAudioPlayerNode for a never-ending stream.
 
 ## License
 
